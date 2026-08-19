@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nørhus Estate — a Slate&amp;Code production</title>
+  <meta name="description" content="A house, a room, a phone — and the studio that built all three. Slate&Code Studio." />
+  <meta name="theme-color" content="#0b0b0c" />
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <h1 class="sr-only">Slate&amp;Code Studio — 3D websites, motion and brand</h1>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <!-- ============ THE POSTER — paper shell, the loader, the first frame ============ -->
+  <header class="ui hero" id="hero">
+    <!-- the cutout is solid black until the 3D fades up inside it -->
+    <svg class="shell" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
+      <path class="shell-paper" fill-rule="evenodd"
+        d="M0,0 H1440 V800 H0 Z
+           M0,150 C210,60 470,30 660,95 C830,153 905,270 880,380 C858,478 700,540 640,640 C596,714 622,760 690,800 L0,800 Z" />
+      <path class="shell-edge" vector-effect="non-scaling-stroke"
+        d="M0,150 C210,60 470,30 660,95 C830,153 905,270 880,380 C858,478 700,540 640,640 C596,714 622,760 690,800" />
+    </svg>
+
+    <!-- arc headline riding the cutout curve — printed on the paper -->
+    <svg class="arc" id="arc" viewBox="0 0 1440 800" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="arcPath" fill="none"
+          d="M-80,150 C140,52 400,8 610,26 C780,40 926,116 1000,238 C1064,346 972,442 918,530 C880,592 912,690 1010,800" />
+      </defs>
+      <text class="arc-text">
+        <textPath id="arcTextPath" href="#arcPath" startOffset="220">
+          REAL ESTATE IN COPENHAGEN&#160;&#160;·&#160;&#160;REAL ESTATE IN COPENHAGEN&#160;&#160;·&#160;&#160;REAL ESTATE IN COPENHAGEN&#160;&#160;·&#160;&#160;REAL ESTATE IN COPENHAGEN&#160;&#160;·&#160;&#160;
+        </textPath>
+      </text>
+    </svg>
+
+    <div class="topbar">
+      <a class="logo" href="#">NØRHUS<span class="logo-sub">ESTATE · KBH</span></a>
+      <a class="pill" href="#" tabindex="-1">Book a viewing</a>
+    </div>
+
+    <nav class="side-nav" aria-hidden="true">
+      <span class="on">Home</span>
+      <span>About us</span>
+      <span>Catalogue</span>
+      <span>Search</span>
+      <span>Join us</span>
+    </nav>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <div class="cue-disc"><span>Scroll</span></div>
+      <svg class="cue-arrow" viewBox="0 0 16 44" width="16" height="44">
+        <path d="M8 0v40m0 0l-5-5m5 5l5-5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </div>
+  </header>
+
+  <!-- ============ ACT I · beat 1 : THE PLOT ============ -->
+  <section class="ui copy copy-left copy-dark" id="copy-plot">
+    <span class="eyebrow">Sag nr. 2205-114 · Til salg</span>
+    <h2 class="copy-title">DKK 8.450.000</h2>
+    <p class="address">Løvsangervej 14 · 2100 København Ø</p>
+    <ul class="specs">
+      <li><span>Værelser</span><strong>4</strong></li>
+      <li><span>Boligareal</span><strong>142 m²</strong></li>
+      <li><span>Opført</span><strong>1931</strong></li>
+      <li><span>Energimærke</span><strong>C</strong></li>
+    </ul>
+    <p class="listing-note">&ldquo;A house is never just a house.&rdquo; — from the listing</p>
+  </section>
+
+  <!-- ============ beat 2 : THE AGENT ============ -->
+  <section class="ui copy copy-left copy-dark" id="copy-agent">
+    <span class="eyebrow">Your agent</span>
+    <h2 class="copy-title">&ldquo;Which window<br />would be yours?&rdquo;</h2>
+    <p>Mette Sørensen asks every buyer the same question. Partner at Nørhus — fourteen years in Østerbro.</p>
+    <p class="viewing">Viewing confirmed — tonight · 23:47</p>
+  </section>
+
+  <!-- ============ beat 3 : THE AWAKE WINDOW ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-window">
+    <span class="eyebrow">No. 14 — Østerbro</span>
+    <h2 class="copy-title">Fourteen windows.<br />One of them is<br />still awake.</h2>
+  </section>
+
+  <!-- ============ beat 4 : THE THRESHOLD ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-threshold">
+    <h2 class="copy-title copy-title-small">The door is open.<br />It shouldn&rsquo;t be.</h2>
+  </section>
+
+  <!-- ============ ACT II · beat 5 : THE HALLWAY ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-hallway">
+    <p class="whisper">Two coats. One pair of shoes.</p>
+  </section>
+
+  <!-- beat 6, the stairs: silent. the photographs do the talking. -->
+
+  <!-- ============ beat 7 : THE LANDING ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-landing">
+    <p class="whisper">A door left ajar.</p>
+  </section>
+
+  <!-- ============ beat 8 : THE ROOM ============ -->
+  <section class="ui copy copy-left copy-dark" id="copy-room">
+    <h2 class="copy-title">Somebody just<br />left the room.</h2>
+  </section>
+
+  <!-- ============ beat 9 : THE DESK ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-desk">
+    <p class="whisper whisper-big">Mid-thought.</p>
+  </section>
+
+  <!-- beat 10, the watch: NOTHING. NO COPY. NO EYEBROW. SILENCE. -->
+
+  <!-- ============ ACT III · beat 11 : THE LAPTOP ============ -->
+  <section class="ui copy copy-left copy-dark" id="copy-laptop">
+    <span class="eyebrow">On the desk</span>
+    <h2 class="copy-title">Still<br />rendering.</h2>
+  </section>
+
+  <!-- ============ beat 12 : THE PHONE ============ -->
+  <section class="ui copy copy-center copy-dark" id="copy-phone">
+    <h2 class="copy-title">Look closer.</h2>
+  </section>
+
+  <!-- ============ THE CUT ============ -->
+  <div class="ui glitch-flash" id="glitch-flash" aria-hidden="true">
+    <span class="gf-line">SIGNAL // FOUND</span>
+    <span class="gf-line gf-small">rendering… nørhus.dk — source unknown</span>
+  </div>
+
+  <!-- ============ ACT IV · A : THE REBUILD ============ -->
+  <section class="ui copy copy-low copy-dark" id="copy-rebuild">
+    <h2 class="copy-title copy-title-small">Every room you just walked through,<br />we built.</h2>
+  </section>
+
+  <!-- ============ B : THE NAME ============ -->
+  <section class="ui copy copy-center copy-dark" id="copy-name">
+    <span class="eyebrow crimson">The listing was never real</span>
+    <p class="agency-title" aria-label="Slate and Code Studio">
+      <span class="t-line glitch-text" data-text="SLATE&amp;CODE">SLATE&amp;CODE</span>
+      <span class="t-line t-outline">STUDIO</span>
+    </p>
+  </section>
+
+  <!-- C (services) and D (the work) live in the 3D void, not in the DOM -->
+
+  <!-- ============ E : THE CTA ============ -->
+  <section class="ui agency" id="agency-cta">
+    <div class="agency-inner">
+      <p class="agency-tag">We built the house, the street and the light in the window. Slate&amp;Code makes 3D websites, motion and brand for people who want to be remembered — not just found.</p>
+      <a class="cta" href="https://slateandcode.studio" target="_blank" rel="noopener noreferrer">Start a project<span class="cta-arrow">→</span></a>
+    </div>
+    <footer class="agency-foot">
+      <span>© 2026 Slate&amp;Code Studio — this house, this street, this site.</span>
+      <span class="foot-services">3D · Motion · Brand</span>
+    </footer>
+  </section>
+
+  <div class="scroll-space" aria-hidden="true"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

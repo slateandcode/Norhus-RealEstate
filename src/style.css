@@ -1,0 +1,538 @@
+/* ============================================================
+   NØRHUS → SLATE&CODE — token system
+   ============================================================ */
+:root {
+  --paper: #efece5;
+  --ink: #141414;
+  --ink-soft: #605b50;
+  --crimson: #c22736;
+  --noir: #0b0b0c;
+  --bone: #e9e4d8;
+  --bone-dim: #948f82;
+
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  /* modular type scale — base 16, ratio ≈ 1.35 */
+  --step--1: clamp(10.5px, 0.78vw, 12px);   /* mono labels, captions */
+  --step-0:  clamp(14px, 1.12vw, 16px);     /* body */
+  --step-1:  clamp(17px, 1.5vw, 21px);      /* leads, CTA */
+  --step-2:  clamp(21px, 2vw, 28px);        /* spec values, glitch line */
+  --step-3:  clamp(26px, 2.7vw, 38px);      /* sub-heads */
+  --step-5:  clamp(36px, 5.2vw, 72px);      /* copy titles */
+  --step-7:  clamp(44px, 9.4vw, 132px);     /* agency title */
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+
+  --gutter: clamp(20px, 4vw, 64px);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: auto; }
+
+body {
+  /* the world is dusk now — everything behind the paper is dark */
+  background: var(--noir);
+  color: var(--bone);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+}
+
+.scroll-space { height: 1600vh; }
+
+/* the shell is the loader: the cutout stays solid black until the
+   3D is ready, then the scene fades up inside the hole */
+#scene {
+  position: fixed; inset: 0;
+  width: 100%; height: 100dvh;
+  display: block; z-index: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+body.scene-ready #scene { opacity: 1; }
+
+/* ============ shared UI layer ============ */
+.ui {
+  position: fixed; inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.ui a { pointer-events: auto; }
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  margin-bottom: var(--space-2);
+}
+.eyebrow.crimson { color: var(--crimson); }
+
+/* ============ THE POSTER — hero / paper shell ============ */
+.hero { opacity: 1; }
+
+.shell {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+.shell-paper { fill: var(--paper); }
+.shell-edge {
+  fill: none;
+  /* a die-cut, not a feather */
+  stroke: rgba(20, 20, 20, 0.22);
+  stroke-width: 1.4px;
+}
+
+.topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: clamp(18px, 3vh, 32px) var(--gutter);
+  display: flex;
+  justify-content: flex-end; /* the logo is absolute — only the pill flows */
+  align-items: center;
+}
+
+/* the logo sits over the dark building — bone, or it doesn't exist.
+   It drops below the paper's top edge so it's always inside the cutout. */
+.logo {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(120px, 17vh, 160px);
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 125;
+  font-weight: 900;
+  font-size: var(--step-1);
+  letter-spacing: 0.02em;
+  color: var(--bone);
+  text-decoration: none;
+  display: flex; align-items: baseline; gap: 10px;
+}
+.logo-sub {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: rgba(233, 228, 216, 0.55);
+}
+
+/* pill rides the paper — ink on paper */
+.pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone);
+  background: var(--ink);
+  text-decoration: none;
+  padding: 14px 26px;
+  border-radius: 999px;
+  transition: background 0.25s var(--ease);
+}
+.pill:hover { background: var(--crimson); }
+
+/* the arc is brochure furniture — 30px, printed on the paper */
+.arc {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.arc-text {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 118;
+  font-weight: 800;
+  font-size: 30px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ink);
+}
+
+/* side nav: the reference shows essentially only HOME */
+.side-nav {
+  position: absolute;
+  right: var(--gutter);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.side-nav span { opacity: 0.18; }
+.side-nav .on { opacity: 1; }
+
+/* scroll cue: filled crimson disc, arrow below and outside, pulse ring */
+.scroll-cue {
+  position: absolute;
+  right: calc(var(--gutter) + 10px);
+  bottom: calc(var(--gutter) + 6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.cue-disc {
+  position: relative;
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: var(--crimson);
+  color: var(--bone);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.cue-disc::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--crimson);
+  animation: cue-pulse 2.4s var(--ease) infinite;
+}
+@keyframes cue-pulse {
+  0%   { transform: scale(1); opacity: 0.8; }
+  70%  { transform: scale(1.55); opacity: 0; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+.cue-arrow { color: var(--ink); }
+
+/* ============ copy blocks ============ */
+.copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.copy-left  { align-items: flex-start; padding-left: var(--gutter); }
+.copy-right { align-items: flex-end;   padding-right: var(--gutter); text-align: right; }
+.copy-center{ align-items: center; text-align: center; }
+.copy-low   {
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-left: var(--gutter);
+  padding-bottom: clamp(64px, 14vh, 160px);
+}
+
+/* readability scrims over the 3D scene */
+.copy::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.copy > * { position: relative; z-index: 1; }
+
+.copy-dark.copy-left::before {
+  background: linear-gradient(100deg, rgba(9, 8, 10, 0.82) 0%, rgba(9, 8, 10, 0.42) 38%, rgba(9, 8, 10, 0) 64%);
+}
+.copy-dark.copy-right::before {
+  background: linear-gradient(260deg, rgba(9, 8, 10, 0.82) 0%, rgba(9, 8, 10, 0.42) 38%, rgba(9, 8, 10, 0) 64%);
+}
+.copy-dark.copy-center::before {
+  background: radial-gradient(70% 60% at 50% 50%, rgba(9, 8, 10, 0.72) 0%, rgba(9, 8, 10, 0) 72%);
+}
+.copy-dark.copy-low::before {
+  background: linear-gradient(180deg, rgba(9, 8, 10, 0) 45%, rgba(9, 8, 10, 0.75) 100%);
+}
+
+.copy-title {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 122;
+  font-weight: 900;
+  font-size: var(--step-5);
+  line-height: 0.98;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  max-width: 15ch;
+  color: var(--bone);
+}
+.copy-title-small { font-size: var(--step-3); }
+.copy p {
+  margin-top: var(--space-3);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--bone-dim);
+  max-width: 36ch;
+}
+
+/* whispers — small, low, almost nothing */
+.whisper {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  letter-spacing: 0.14em;
+  color: rgba(233, 228, 216, 0.72);
+  margin: 0 !important;
+}
+.whisper-big {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 122;
+  font-weight: 900;
+  font-size: var(--step-3);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--bone);
+}
+
+/* --- beat 1: the specs --- */
+.address {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  letter-spacing: 0.08em;
+  color: var(--bone-dim);
+}
+#copy-plot .address { margin-top: var(--space-2); }
+
+.specs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(18px, 3vw, 44px);
+  margin-top: var(--space-4);
+}
+.specs li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(233, 228, 216, 0.3);
+  min-width: 96px;
+}
+.specs span {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+.specs strong {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 120;
+  font-weight: 800;
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--bone);
+}
+.listing-note {
+  margin-top: var(--space-4) !important;
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+}
+
+/* --- beat 2: the agent / the crack --- */
+.viewing {
+  margin-top: var(--space-4) !important;
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--crimson) !important;
+}
+.viewing::after {
+  content: "_";
+  animation: caret 1.1s steps(2) infinite;
+}
+@keyframes caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ============ the cut ============ */
+.glitch-flash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  color: var(--bone);
+}
+.gf-line {
+  font-size: var(--step-2);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  animation: gf-flicker 0.42s steps(2, end) infinite;
+  text-shadow: 2px 0 rgba(255, 40, 70, 0.7), -2px 0 rgba(40, 230, 255, 0.6);
+}
+.gf-small {
+  font-size: var(--step--1);
+  letter-spacing: 0.2em;
+  color: var(--bone-dim);
+  animation-duration: 0.31s;
+  text-shadow: 1px 0 rgba(255, 40, 70, 0.5), -1px 0 rgba(40, 230, 255, 0.45);
+}
+@keyframes gf-flicker {
+  0% { opacity: 1; transform: translateX(0); }
+  50% { opacity: 0.35; transform: translateX(2px); }
+  100% { opacity: 1; transform: translateX(-1px); }
+}
+
+/* ============ ACT IV — the name ============ */
+.agency-title,
+.copy p.agency-title {
+  font-size: var(--step-7);
+  color: var(--bone);
+  max-width: none;
+  margin-top: 6px;
+}
+.agency-title {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 125;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: var(--step-7);
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  display: flex;
+  flex-direction: column;
+  margin: 6px 0 var(--space-3);
+  color: var(--bone);
+}
+.t-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--bone-dim);
+}
+
+.glitch-text {
+  position: relative;
+  display: inline-block;
+}
+.glitch-text::before,
+.glitch-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.glitch-text::before {
+  color: rgba(255, 45, 85, 0.55);
+  animation: split-a 3.4s steps(1) infinite;
+}
+.glitch-text::after {
+  color: rgba(60, 235, 255, 0.45);
+  animation: split-b 3.4s steps(1) infinite;
+}
+@keyframes split-a {
+  0%, 88%, 100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); opacity: 0; }
+  89% { transform: translate(-4px, 1px); clip-path: inset(10% 0 55% 0); opacity: 0.8; }
+  92% { transform: translate(3px, -1px); clip-path: inset(60% 0 8% 0); opacity: 0.7; }
+  95% { transform: translate(-2px, 0); clip-path: inset(30% 0 30% 0); opacity: 0.6; }
+}
+@keyframes split-b {
+  0%, 88%, 100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); opacity: 0; }
+  90% { transform: translate(4px, -1px); clip-path: inset(48% 0 22% 0); opacity: 0.7; }
+  93% { transform: translate(-3px, 1px); clip-path: inset(5% 0 72% 0); opacity: 0.7; }
+  96% { transform: translate(2px, 0); clip-path: inset(70% 0 4% 0); opacity: 0.5; }
+}
+
+/* ============ E — the CTA: DOM over a dark void. it has earned calm. ============ */
+.agency {
+  display: flex;
+  align-items: center;
+}
+.agency.active { pointer-events: auto; }
+
+.agency-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 0 var(--gutter);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.agency-tag {
+  max-width: 46ch;
+  font-size: var(--step-1);
+  line-height: 1.7;
+  color: var(--bone-dim);
+  margin-bottom: var(--space-5);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 116;
+  font-weight: 800;
+  font-size: var(--step-2);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bone);
+  text-decoration: none;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--crimson);
+  transition: color 0.25s var(--ease), gap 0.25s var(--ease);
+}
+.cta:hover { color: var(--crimson); gap: 22px; }
+.cta:focus-visible { outline: 2px solid var(--crimson); outline-offset: 6px; }
+a:focus-visible { outline: 2px solid var(--crimson); outline-offset: 4px; }
+
+.agency-foot {
+  position: absolute;
+  left: var(--gutter); right: var(--gutter);
+  bottom: clamp(16px, 3vh, 30px);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(148, 143, 130, 0.65);
+}
+.foot-services { color: var(--crimson); }
+
+/* ============ responsive ============ */
+@media (max-width: 840px) {
+  .side-nav { display: none; }
+  .scroll-cue { transform: scale(0.82); transform-origin: bottom right; }
+}
+@media (max-width: 600px) {
+  .copy-title { font-size: clamp(30px, 9vw, 44px); }
+  .agency-title { font-size: clamp(40px, 13vw, 64px); }
+  .specs { gap: var(--space-2); }
+  .specs li { min-width: 72px; }
+  .arc-text { font-size: 26px; }
+  .copy-dark.copy-left::before,
+  .copy-dark.copy-right::before {
+    background: linear-gradient(180deg, rgba(9, 8, 10, 0.35), rgba(9, 8, 10, 0.8));
+  }
+}
+
+/* ============ reduced motion ============ */
+@media (prefers-reduced-motion: reduce) {
+  .cue-disc::before { animation: none; opacity: 0; }
+  .gf-line { animation: none; text-shadow: none; }
+  .glitch-text::before, .glitch-text::after { animation: none; opacity: 0; }
+  .viewing::after { animation: none; }
+  #scene { transition: none; }
+}
